@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "ted": {
+      "command": "poetry",
+      "args": ["run", "ted-mcp"],
+      "cwd": "/path/to/ted",
+      "env": {
+        "TED_DB_HOST": "localhost",
+        "TED_DB_PORT": "5432",
+        "TED_DB_NAME": "ted",
+        "TED_DB_USER": "ted",
+        "TED_DB_PASSWORD": "your_password",
+        "TED_DATABRICKS_LLM_ENDPOINT": "https://your-workspace.databricks.com/serving-endpoints/llm",
+        "TED_DATABRICKS_LLM_KEY": "your_databricks_key"
+      }
+    }
+  }
+}
+

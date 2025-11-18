@@ -1,0 +1,63 @@
+[tool.poetry]
+name = "ted"
+version = "1.0.0"
+description = "Text Extraction Daemon - Document processing with Amazon Textract and Databricks LLM"
+authors = ["TED Team"]
+readme = "README.md"
+packages = [{include = "ted", from = "src"}]
+
+[tool.poetry.dependencies]
+python = "^3.12"
+fastapi = "^0.115.0"
+uvicorn = {extras = ["standard"], version = "^0.32.0"}
+sqlalchemy = "^2.0.35"
+alembic = "^1.13.3"
+psycopg2-binary = "^2.9.9"
+pydantic = "^2.9.2"
+pydantic-settings = "^2.6.0"
+boto3 = "^1.35.0"
+langchain = "^0.3.0"
+langchain-community = "^0.3.0"
+langgraph = "^0.2.0"
+langchain-core = "^0.3.0"
+pymupdf = "^1.24.0"
+pillow = "^10.4.0"
+python-multipart = "^0.0.12"
+httpx = "^0.27.0"
+tenacity = "^9.0.0"
+aiofiles = "^24.1.0"
+prometheus-client = "^0.21.0"
+python-json-logger = "^2.0.7"
+mcp = "^1.0.0"
+asyncpg = "^0.30.0"
+fpdf = "^1.7.2"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3.0"
+pytest-asyncio = "^0.24.0"
+black = "^24.10.0"
+ruff = "^0.7.0"
+mypy = "^1.11.0"
+
+[tool.poetry.scripts]
+ted-server = "ted.main:run_server"
+ted-mcp = "ted.mcp_server:run_mcp_server"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.black]
+line-length = 100
+target-version = ['py312']
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+

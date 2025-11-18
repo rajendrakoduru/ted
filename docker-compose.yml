@@ -1,0 +1,110 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: ted-postgres
+    environment:
+      POSTGRES_DB: ted
+      POSTGRES_USER: ted
+      POSTGRES_PASSWORD: ted_password_change_me
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ted"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ted-network
+
+  # TED Application
+  ted:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ted-app
+    environment:
+      # Environment
+      TED_ENV_TYPE: dev
+      
+      # Server
+      TED_HOST: 0.0.0.0
+      TED_PORT: 8001
+      
+      # AWS Configuration
+      TED_AWS_REGION: us-east-1
+      TED_AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      TED_AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      
+      # Amazon Textract
+      TED_TEXTRACT_MODE: analyze_document
+      TED_TEXTRACT_S3_BUCKET: ${TED_TEXTRACT_S3_BUCKET}
+      TED_TEXTRACT_ROLE_ARN: ${TED_TEXTRACT_ROLE_ARN}
+      
+      # Databricks LLM
+      TED_DATABRICKS_LLM_ENDPOINT: ${TED_DATABRICKS_LLM_ENDPOINT}
+      TED_DATABRICKS_LLM_KEY: ${TED_DATABRICKS_LLM_KEY}
+      
+      # Database
+      TED_DB_HOST: postgres
+      TED_DB_PORT: 5432
+      TED_DB_NAME: ted
+      TED_DB_USER: ted
+      TED_DB_PASSWORD: ted_password_change_me
+      
+      # Logging
+      TED_LOG_LEVEL: INFO
+      
+      # Metrics
+      TED_ENABLE_METRICS: "true"
+      TED_METRICS_PORT: 9090
+    ports:
+      - "8001:8001"  # API
+      - "9090:9090"  # Metrics
+    volumes:
+      - ./temp:/tmp/ted
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - ted-network
+    restart: unless-stopped
+
+  # Run Alembic migrations (one-time service)
+  migrations:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ted-migrations
+    environment:
+      TED_DB_HOST: postgres
+      TED_DB_PORT: 5432
+      TED_DB_NAME: ted
+      TED_DB_USER: ted
+      TED_DB_PASSWORD: ted_password_change_me
+    command: >
+      sh -c "
+        echo 'Waiting for PostgreSQL...' &&
+        sleep 5 &&
+        echo 'Running migrations...' &&
+        alembic upgrade head &&
+        echo 'Migrations complete!'
+      "
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - ted-network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  ted-network:
+    driver: bridge
+
